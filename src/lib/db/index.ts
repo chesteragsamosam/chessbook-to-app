@@ -10,9 +10,11 @@ export const DATA_DIR = process.env.CHESSBOOK_DATA_DIR ?? "data";
 const remoteUrl = process.env.TURSO_DATABASE_URL;
 if (!remoteUrl) mkdirSync(DATA_DIR, { recursive: true });
 
+// libsql:// opens a WebSocket that the module-level client would share across requests; Workers
+// forbid that ("promise created by a request that has since ended"). https:// is a plain fetch per query.
 const client = createClient(
   remoteUrl
-    ? { url: remoteUrl, authToken: process.env.TURSO_AUTH_TOKEN }
+    ? { url: remoteUrl.replace(/^libsql:/, "https:"), authToken: process.env.TURSO_AUTH_TOKEN }
     : { url: `file:${DATA_DIR}/chessbook.db` },
 );
 
