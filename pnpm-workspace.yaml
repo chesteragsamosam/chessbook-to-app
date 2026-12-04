@@ -1,2 +1,6 @@
 allowBuilds:
   esbuild: set this to true or false
+minimumReleaseAgeExclude:
+  - '@cloudflare/workers-utils@0.61.0'
+  - miniflare@5.20261201.0-beta
+  - wrangler@4.171.0
