@@ -25,6 +25,11 @@ jobs:
         run: |
           mkdir -p public/engine
           cp node_modules/stockfish/bin/stockfish-19-lite-single.js node_modules/stockfish/bin/stockfish-19-lite-single.wasm public/engine/
+      - name: Migrate the Turso database
+        run: npm run db:migrate
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
       - name: Build and deploy
         run: npx opennextjs-cloudflare build && npx opennextjs-cloudflare deploy
         env:

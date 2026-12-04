@@ -47,3 +47,4 @@ next-env.d.ts
 # chessbook: source PDFs, renders and the local database stay out of git
 /books/
 /data/
+!.env.example
