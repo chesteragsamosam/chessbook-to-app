@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "vercel-build": "tsx scripts/migrate.ts && next build",
+    "vercel-build": "node scripts/copy-engine.mjs && tsx scripts/migrate.ts && next build",
     "start": "next start",
     "lint": "eslint",
     "test": "tsx --test src/**/*.test.ts",
     "db:generate": "drizzle-kit generate",
+    "copy-engine": "node scripts/copy-engine.mjs",
     "db:migrate": "tsx scripts/migrate.ts",
     "ingest": "tsx scripts/ingest.ts",
     "extract": "tsx --env-file-if-exists=.env.local scripts/extract.ts",

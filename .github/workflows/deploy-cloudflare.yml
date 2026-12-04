@@ -19,12 +19,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Workers can't read node_modules at runtime, so the Stockfish build is served as a static
-      # asset instead; assets win over the /engine/[file] route.
       - name: Copy the Stockfish engine into public/
-        run: |
-          mkdir -p public/engine
-          cp node_modules/stockfish/bin/stockfish-19-lite-single.js node_modules/stockfish/bin/stockfish-19-lite-single.wasm public/engine/
+        run: npm run copy-engine
       - name: Migrate the Turso database
         run: npm run db:migrate
         env:
