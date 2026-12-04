@@ -22,7 +22,9 @@ jobs:
       - name: Copy the Stockfish engine into public/
         run: npm run copy-engine
       - name: Migrate the Turso database
-        run: npm run db:migrate
+        run: |
+          test -n "$TURSO_DATABASE_URL" || { echo "::error::Set the TURSO_DATABASE_URL and TURSO_AUTH_TOKEN repo secrets"; exit 1; }
+          npm run db:migrate
         env:
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
