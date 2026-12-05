@@ -7,6 +7,7 @@ import {
   promoteMoveAction, renameRepertoireAction, setCommentAction,
 } from "@/app/actions";
 import { ARROW_MINE, ARROW_THEIRS, Board, type Arrow } from "@/components/Board";
+import { AppNav, BOARD_SIZE, IconButton, MENU_ITEM } from "@/components/board-page";
 import { EnginePanel } from "@/components/EnginePanel";
 import { ExplorerPanel } from "@/components/ExplorerPanel";
 import { IconCheck, IconFirst, IconFlip, IconLast, IconMenu, IconNext, IconPrev } from "@/components/icons";
@@ -38,18 +39,7 @@ const TABS: { id: Tab; label: string }[] = [
 
 type Dialog = "menu" | "pgn" | "settings" | null;
 
-/*
- * The board's size. RULES.md, rule 1: the dashboard is one screen and never scrolls, so the board
- * gives way to everything else.
- * Stacked (phones, portrait tablets): the full width, but leaving 17.25rem of height for the page
- *   padding (1rem), the toolbar (2.75rem), two gaps (1rem) and the panel's minimum (12.5rem), and at
- *   most 62% of the height, so a portrait tablet keeps a usable panel (phones hit the width first).
- * Side by side (`wide`): leaving 5.25rem of height for the padding (2rem), the toolbar and a gap, and
- *   31rem of width for the panel column; at most 50rem.
- * Anything added to the board column must be added to these reserves.
- */
-const BOARD_SIZE =
-  "w-[min(100%,calc(100dvh_-_17.25rem),62dvh)] wide:w-[min(50rem,calc(100dvh_-_5.25rem),calc(100vw_-_31rem))]";
+// The board's size (BOARD_SIZE) is shared by the board pages: see src/components/board-page.tsx.
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -334,7 +324,7 @@ export function RepEditor({ rep, initialEdges, due, now, at, play }: Props) {
       </div>
 
       <Modal variant="drawer" open={dialog === "menu"} onClose={() => setDialog((d) => (d === "menu" ? null : d))} title={rep.name}>
-        <EditorMenu rep={rep} record={record} onRecord={setRecord} onOpen={setDialog} />
+        <EditorMenu rep={rep} fen={fen} record={record} onRecord={setRecord} onOpen={setDialog} />
       </Modal>
       <Modal open={dialog === "pgn"} onClose={() => setDialog((d) => (d === "pgn" ? null : d))} title="PGN import and export">
         <PgnTools rep={rep} onEdges={setEdges} />
@@ -346,33 +336,10 @@ export function RepEditor({ rep, initialEdges, due, now, at, play }: Props) {
   );
 }
 
-function IconButton({ label, onClick, disabled, haspopup, children }: {
-  label: string;
-  onClick: () => void;
-  disabled?: boolean;
-  haspopup?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      className="btn btn-quiet btn-icon"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      aria-haspopup={haspopup ? "dialog" : undefined}
-      title={label}
-    >
-      {children}
-    </button>
-  );
-}
-
-const MENU_ITEM = "flex min-h-11 w-full items-center rounded-lg px-3 text-left font-medium transition-colors duration-200 ease-brand hover:bg-cloud";
-
 /** The ☰ menu: this repertoire's tools, the "Add moves I play" setting, and the rest of the app. */
-function EditorMenu({ rep, record, onRecord, onOpen }: {
+function EditorMenu({ rep, fen, record, onRecord, onOpen }: {
   rep: Repertoire;
+  fen: string;
   record: boolean;
   onRecord: (v: boolean) => void;
   onOpen: (d: Dialog) => void;
@@ -401,14 +368,14 @@ function EditorMenu({ rep, record, onRecord, onOpen }: {
         <p className="px-3 text-sm text-dim">When off, moves you play are only previewed until you add them.</p>
       </section>
 
-      <nav aria-labelledby="menu-app" className="space-y-1">
-        <h3 id="menu-app" className="col-head px-3">CAISSA</h3>
-        <ul>
-          <li><Link href="/" className={MENU_ITEM} onClick={close}>All repertoires</Link></li>
-          <li><Link href="/drill" className={MENU_ITEM} onClick={close}>Drill everything</Link></li>
-          <li><Link href="/tips" className={MENU_ITEM} onClick={close}>Tips</Link></li>
-        </ul>
-      </nav>
+      <AppNav
+        onNavigate={close}
+        extra={
+          <li>
+            <Link href={`/analysis?fen=${encodeURIComponent(fen)}`} className={MENU_ITEM} onClick={close}>Open in analysis board</Link>
+          </li>
+        }
+      />
 
       <p className="px-3 text-sm text-dim">Keys: ← → to step, Home and End, f to flip.</p>
     </div>

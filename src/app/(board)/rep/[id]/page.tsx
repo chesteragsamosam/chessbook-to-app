@@ -1,6 +1,6 @@
-import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { requireUser } from "@/lib/auth/session";
 import { getEditorData } from "@/lib/repertoire/store";
 import { RepEditor } from "./RepEditor";
 
@@ -19,8 +19,8 @@ async function Editor({ params, searchParams }: PageProps<"/rep/[id]">) {
   const sp = await searchParams;
   const repId = Number(id);
   if (!Number.isInteger(repId) || repId <= 0) notFound();
-  await io();
-  const data = await getEditorData(repId);
+  const user = await requireUser(`/rep/${repId}`);
+  const data = await getEditorData(user.id, repId);
   if (!data) notFound();
   // ?at=<position key>&play=<uci> opens the editor at a position, e.g. from the gap finder.
   const at = typeof sp.at === "string" ? sp.at : undefined;

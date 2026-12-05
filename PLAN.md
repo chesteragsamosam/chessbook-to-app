@@ -51,6 +51,9 @@ game stepping, puzzles, engine analysis, and spaced-repetition drills.
 - `rep_reviews` (card, mode, rating, mistakes, time)
 - `rep_cycles` (repertoires, cycle number, lines, mistakes, time, target)
 - `explorer_cache` (source + params + position key → JSON, fetched_at)
+- `users`, `auth_accounts` (provider lichess|google|password, subject, scrypt hash for passwords), `sessions`
+  (SHA-256 of the cookie token, expiry), `login_throttle`; `user_id` on `repertoires`, `rep_cycles`,
+  `endgame_positions`, `endgame_attempts`
 
 ### Build order
 
@@ -58,7 +61,12 @@ game stepping, puzzles, engine analysis, and spaced-repetition drills.
 2. ✅ Repertoire list (`/`), tree browser/editor (`/rep/[id]`), PGN import/export, engine and explorer panels
 3. ✅ Drill trainer (`/drill`) with the four session modes; session logic in `src/lib/repertoire/session.ts`
 4. ✅ Gap finder (`/rep/[id]/gaps`) with the explorer proxy (`/api/explorer`) and Stockfish (`/engine/[file]`)
-5. Later: stats page, keyboard shortcuts everywhere, importing openings from book PDFs
+5. ✅ Endgames: a catalogue (`/endgames`) and trainer (`/endgames/train`) against the Lichess 7-piece Syzygy
+   tablebase, and an analysis board with a position editor (`/analysis`); logic in `src/lib/endgame/*`
+6. ✅ Accounts: sign in with Lichess, Google or email + password (`/signin`), link them in `/settings`;
+   repertoires, drills and saved endgames belong to an account. Analysis and endgame training work signed out
+   and save nothing. Pre-account data goes to `CAISSA_OWNER`. Logic in `src/lib/auth/*`
+7. Later: stats page, keyboard shortcuts everywhere, importing openings from book PDFs, password reset by email
 
 ## Decided specs
 
@@ -67,7 +75,7 @@ game stepping, puzzles, engine analysis, and spaced-repetition drills.
 | Features | Step through games · Solve puzzles · Engine analysis · Spaced-repetition drills |
 | Input | Mixed: text-layer PDFs and scanned PDFs |
 | Extraction | Vision LLM (Claude) + chess-rules validation |
-| Audience | Single user, runs locally (no accounts, no hosting) |
+| Audience | Anyone can sign up; each account sees only its own data. Hosted (Vercel or Cloudflare + Turso) or local |
 | First book | *The Woodpecker Method* (Axel Smith & Hans Tikkanen): English, algebraic notation, PGN export |
 | LLM | Anthropic API directly, with your own key in `.env.local` |
 | UI style | Minimal: plain board, neutral colours, little chrome |

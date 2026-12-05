@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { currentUser } from "@/lib/auth/session";
 import { explorerCacheKey, fetchExplorer, normalizeParams, type ExplorerSource } from "@/lib/repertoire/explorer";
 import { isValidFen } from "@/lib/repertoire/position";
 import { EXPLORER_TTL_MS, getExplorerCache, putExplorerCache } from "@/lib/repertoire/store";
@@ -6,8 +7,12 @@ import { EXPLORER_TTL_MS, getExplorerCache, putExplorerCache } from "@/lib/reper
 /**
  * GET /api/explorer?fen=…&source=lichess|masters&speeds=…&ratings=…[&cacheOnly=1]
  * Proxies the Lichess opening explorer with the server's LICHESS_TOKEN and caches answers in SQLite.
+ * Signed-in users only: the pages that use it need an account, and the token is the server's.
  */
 export async function GET(request: NextRequest) {
+  if (!(await currentUser())) {
+    return Response.json({ status: "error", message: "Sign in to use the opening explorer" }, { status: 401 });
+  }
   const q = request.nextUrl.searchParams;
   const fen = q.get("fen") ?? "";
   if (!isValidFen(fen)) return Response.json({ status: "error", message: "Invalid FEN" }, { status: 400 });
