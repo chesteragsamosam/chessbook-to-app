@@ -68,6 +68,34 @@ export const IconSliders = (p: Props) => (
     <circle cx="9" cy="17" r="2" />
   </Svg>
 );
+export const IconUndo = (p: Props) => (
+  <Svg {...p}>
+    <path d="M9 14L4 9l5-5" />
+    <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+  </Svg>
+);
+export const IconBulb = (p: Props) => (
+  <Svg {...p}>
+    <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" />
+  </Svg>
+);
+export const IconRestart = (p: Props) => (
+  <Svg {...p}>
+    <path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5" />
+    <path d="M4 4v4.5h4.5" />
+  </Svg>
+);
+export const IconErase = (p: Props) => (
+  <Svg {...p}>
+    <path d="M16.5 4.5l3 3a1.5 1.5 0 0 1 0 2.1L11 18H6.5l-2-2a1.5 1.5 0 0 1 0-2.1L14.4 4.5a1.5 1.5 0 0 1 2.1 0zM9 9.5l5.5 5.5M11 18h9" />
+  </Svg>
+);
+export const IconUser = (p: Props) => (
+  <Svg {...p}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+  </Svg>
+);
 export const IconHelp = (p: Props) => (
   <Svg {...p}>
     <circle cx="12" cy="12" r="9" />

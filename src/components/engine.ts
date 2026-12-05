@@ -153,6 +153,12 @@ export function getEngine(slot: EngineSlot = "main"): Engine {
   return e;
 }
 
+/** Stockfish's move in a position (UCI), or null when it has none. Used to play the other side. */
+export async function bestMove(fen: string, depth = 14): Promise<string | null> {
+  const lines = await getEngine("main").analyze(fen, { depth, multiPv: 1 });
+  return lines[0]?.pv[0] ?? null;
+}
+
 /** Turn a UCI principal variation into SAN, stopping at the first illegal move. */
 export function pvToSan(fen: string, pv: string[], max = 10): string[] {
   const chess = new Chess(fen);

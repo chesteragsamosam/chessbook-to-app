@@ -3,7 +3,8 @@
 import { Chess, type Square } from "chess.js";
 import { useMemo, useState, type CSSProperties } from "react";
 import {
-  Chessboard, defaultArrowOptions, type Arrow, type PieceDropHandlerArgs, type PieceHandlerArgs, type SquareHandlerArgs,
+  Chessboard, defaultArrowOptions, type Arrow, type ChessboardOptions, type PieceDropHandlerArgs, type PieceHandlerArgs,
+  type SquareHandlerArgs,
 } from "react-chessboard";
 import { BRAND, withAlpha } from "./brand";
 import { useReducedMotion } from "./motion";
@@ -40,6 +41,18 @@ const ARROWS = {
   secondaryColor: BRAND.ink,
   tertiaryColor: BRAND.mute,
 };
+
+/** How every board in the app looks: brand squares, readable coordinates, brand arrows. */
+export const BOARD_LOOK = {
+  boardStyle: { borderRadius: "0.75rem", overflow: "hidden" },
+  arrowOptions: ARROWS,
+  darkSquareStyle: { backgroundColor: BRAND.hazeDim },
+  lightSquareStyle: { backgroundColor: BRAND.cloud },
+  // Small text: ink on the dark squares and dim on the light ones keep AA contrast.
+  darkSquareNotationStyle: { color: BRAND.ink, fontWeight: 600 },
+  lightSquareNotationStyle: { color: BRAND.dim, fontWeight: 600 },
+  dropSquareStyle: { boxShadow: `inset 0 0 0 3px ${BRAND.accent}` },
+} satisfies Partial<ChessboardOptions>;
 
 /** A chessboard that only produces legal moves, by drag-and-drop or by clicking two squares. */
 export function Board({ id, fen, orientation, onMove, movable, arrows, lastMove, squareStyles }: Props) {
@@ -80,22 +93,15 @@ export function Board({ id, fen, orientation, onMove, movable, arrows, lastMove,
     <div className="aspect-square w-full">
       <Chessboard
         options={{
+          ...BOARD_LOOK,
           id,
           position: fen,
           boardOrientation: orientation,
-          boardStyle: { borderRadius: "0.75rem", overflow: "hidden" },
           squareStyles: styles,
           arrows: arrows ?? [],
-          arrowOptions: ARROWS,
           allowDrawingArrows: true,
           showAnimations: !reducedMotion,
           animationDurationInMs: 200,
-          darkSquareStyle: { backgroundColor: BRAND.hazeDim },
-          lightSquareStyle: { backgroundColor: BRAND.cloud },
-          // Small text: ink on the dark squares and dim on the light ones keep AA contrast.
-          darkSquareNotationStyle: { color: BRAND.ink, fontWeight: 600 },
-          lightSquareNotationStyle: { color: BRAND.dim, fontWeight: 600 },
-          dropSquareStyle: { boxShadow: `inset 0 0 0 3px ${BRAND.accent}` },
           canDragPiece: ({ piece }: PieceHandlerArgs) => canMove && piece.pieceType[0] === turn,
           onPieceDrop: ({ sourceSquare, targetSquare }: PieceDropHandlerArgs) => {
             setSelection(null);

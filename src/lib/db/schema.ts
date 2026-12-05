@@ -84,18 +84,79 @@ export const flags = sqliteTable("flags", {
 });
 
 // ---------------------------------------------------------------------------
+// Accounts
+// ---------------------------------------------------------------------------
+
+export const users = sqliteTable("users", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  /** Shown in the header and settings */
+  name: text("name").notNull(),
+  createdAt: createdAt(),
+});
+
+/**
+ * One way to sign in to a user: a Lichess or Google identity, or an email and password. A user has at most
+ * one of each, and links or removes them in settings.
+ */
+export const authAccounts = sqliteTable(
+  "auth_accounts",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    provider: text("provider", { enum: ["lichess", "google", "password"] }).notNull(),
+    /** Lichess user id (lowercase username), Google `sub`, or the normalised email for a password */
+    subject: text("subject").notNull(),
+    /** What settings shows: the Lichess username, the Google email, the email */
+    label: text("label").notNull(),
+    /** Password accounts only: `scrypt$N$r$p$salt$hash` */
+    passwordHash: text("password_hash"),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("auth_accounts_subject").on(t.provider, t.subject), uniqueIndex("auth_accounts_user").on(t.userId, t.provider)],
+);
+
+export const sessions = sqliteTable(
+  "sessions",
+  {
+    /** SHA-256 of the cookie's token: a copy of the database can't be replayed as cookies */
+    id: text("id").primaryKey(),
+    userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    /** Epoch milliseconds */
+    expiresAt: integer("expires_at").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("sessions_user").on(t.userId)],
+);
+
+/** Failed password sign-ins per email, to slow down guessing. */
+export const loginThrottle = sqliteTable("login_throttle", {
+  key: text("key").primaryKey(),
+  failures: integer("failures").notNull(),
+  /** Epoch milliseconds */
+  windowStart: integer("window_start").notNull(),
+});
+
+/** Owner of a row. Null only for data from before accounts, until the owner (CAISSA_OWNER) signs in. */
+const ownerId = () => integer("user_id").references(() => users.id, { onDelete: "cascade" });
+
+// ---------------------------------------------------------------------------
 // Opening repertoire
 // ---------------------------------------------------------------------------
 
 /** A named repertoire for one colour, e.g. "Black vs 1.e4: Caro-Kann". */
-export const repertoires = sqliteTable("repertoires", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  name: text("name").notNull(),
-  color: text("color", { enum: ["w", "b"] }).notNull(),
-  /** Full FEN the repertoire starts from (normally the initial position) */
-  rootFen: text("root_fen").notNull(),
-  createdAt: createdAt(),
-});
+export const repertoires = sqliteTable(
+  "repertoires",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: ownerId(),
+    name: text("name").notNull(),
+    color: text("color", { enum: ["w", "b"] }).notNull(),
+    /** Full FEN the repertoire starts from (normally the initial position) */
+    rootFen: text("root_fen").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("repertoires_user").on(t.userId)],
+);
 
 /**
  * One move of a repertoire: an edge between two positions. Positions are keyed by the
@@ -154,6 +215,7 @@ export const repReviews = sqliteTable("rep_reviews", {
 /** One completed Woodpecker-style cycle over a set of repertoires. */
 export const repCycles = sqliteTable("rep_cycles", {
   id: integer("id").primaryKey({ autoIncrement: true }),
+  userId: ownerId(),
   /** Sorted repertoire ids joined by commas: cycles are numbered per scope */
   scope: text("scope").notNull(),
   cycle: integer("cycle").notNull(),
@@ -164,6 +226,49 @@ export const repCycles = sqliteTable("rep_cycles", {
   /** Epoch milliseconds */
   completedAt: integer("completed_at").notNull(),
 });
+
+// ---------------------------------------------------------------------------
+// Endgame training
+// ---------------------------------------------------------------------------
+
+/** Positions saved from the analysis board to train against the tablebase. */
+export const endgamePositions = sqliteTable(
+  "endgame_positions",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: ownerId(),
+    name: text("name").notNull(),
+    fen: text("fen").notNull(),
+    /** The side you play */
+    side: text("side", { enum: ["w", "b"] }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("endgame_positions_user").on(t.userId)],
+);
+
+/**
+ * One finished attempt at an endgame, keyed by its start position (first four FEN fields) and the side
+ * played, so a built-in endgame and a saved copy of it share their history.
+ */
+export const endgameAttempts = sqliteTable(
+  "endgame_attempts",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: ownerId(),
+    startKey: text("start_key").notNull(),
+    side: text("side", { enum: ["w", "b"] }).notNull(),
+    goal: text("goal", { enum: ["win", "draw"] }).notNull(),
+    success: integer("success", { mode: "boolean" }).notNull(),
+    mistakes: integer("mistakes").notNull().default(0),
+    hints: integer("hints").notNull().default(0),
+    /** Your moves */
+    moves: integer("moves").notNull(),
+    durationMs: integer("duration_ms").notNull(),
+    /** Epoch milliseconds */
+    completedAt: integer("completed_at").notNull(),
+  },
+  (t) => [index("endgame_attempts_start").on(t.userId, t.startKey, t.side)],
+);
 
 /** Lichess opening-explorer responses, so drills and the gap finder work offline once fetched. */
 export const explorerCache = sqliteTable("explorer_cache", {

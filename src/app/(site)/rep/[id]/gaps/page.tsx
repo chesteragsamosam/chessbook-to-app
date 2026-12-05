@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { io } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { requireUser } from "@/lib/auth/session";
 import { getEdges, getRepertoire } from "@/lib/repertoire/store";
 import { GapFinder } from "./GapFinder";
 
@@ -22,10 +22,10 @@ async function Gaps({ params }: Pick<PageProps<"/rep/[id]/gaps">, "params">) {
   const { id } = await params;
   const repId = Number(id);
   if (!Number.isInteger(repId) || repId <= 0) notFound();
-  await io();
-  const rep = await getRepertoire(repId);
+  const user = await requireUser(`/rep/${repId}/gaps`);
+  const rep = await getRepertoire(user.id, repId);
   if (!rep) notFound();
-  const edges = await getEdges(repId);
+  const edges = await getEdges(user.id, repId);
   return (
     <div className="space-y-8">
       <header>

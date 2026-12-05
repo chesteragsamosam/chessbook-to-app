@@ -1,7 +1,7 @@
-import { io } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
 import { DueDot, SidePill } from "@/components/ui";
+import { currentUser } from "@/lib/auth/session";
 import { listRepertoires, type RepertoireSummary } from "@/lib/repertoire/store";
 import { NewRepertoireForm } from "./NewRepertoireForm";
 
@@ -26,7 +26,52 @@ export default function Home() {
       >
         <Overview />
       </Suspense>
+    </>
+  );
+}
 
+/** Reads the session, so it streams in behind the page's Suspense boundary. */
+async function Overview() {
+  const user = await currentUser();
+  if (!user) return <SignedOut />;
+  const reps = await listRepertoires(user.id);
+  return (
+    <>
+      <Repertoires reps={reps} />
+      <NewRepertoire />
+    </>
+  );
+}
+
+function SignedOut() {
+  return (
+    <div className="shell space-y-6 pb-14 lg:pb-20">
+      <div className="card flex flex-wrap items-center justify-between gap-6">
+        <p className="max-w-prose text-mute">
+          Sign in to build your repertoires and drill them. They&apos;re saved to your account, so they follow you to any
+          device.
+        </p>
+        <Link href="/signin" className="btn btn-primary">
+          Sign in
+        </Link>
+      </div>
+      <p className="text-mute">
+        No account needed to{" "}
+        <Link href="/endgames" className="link">
+          train endgames
+        </Link>{" "}
+        or use the{" "}
+        <Link href="/analysis" className="link">
+          analysis board
+        </Link>
+        .
+      </p>
+    </div>
+  );
+}
+
+function NewRepertoire() {
+  return (
       <section aria-labelledby="new-repertoire" className="section-compact bg-cloud">
         <div className="shell grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:gap-16">
           <div>
@@ -42,13 +87,10 @@ export default function Home() {
           <NewRepertoireForm />
         </div>
       </section>
-    </>
   );
 }
 
-async function Overview() {
-  await io();
-  const reps = await listRepertoires();
+function Repertoires({ reps }: { reps: RepertoireSummary[] }) {
   if (!reps.length) {
     return (
       <div className="shell pb-10 lg:pb-18">

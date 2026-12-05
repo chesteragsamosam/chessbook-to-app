@@ -74,6 +74,54 @@ const FAQ: [string, string][] = [
   ],
 ];
 
+/** Accounts: what needs one, and how sign-in works. */
+const ACCOUNT_FAQ: [string, string][] = [
+  [
+    "Do I need an account?",
+    "Only to keep things. The analysis board and endgame training work without one, but nothing is saved. Repertoires, drills, saved positions and endgame progress belong to your account, so they follow you to any device.",
+  ],
+  [
+    "How can I sign in?",
+    "With Lichess, with an email and password, or with Google where the site has it set up. Lichess and Google only tell the app who you are; it never sees those passwords.",
+  ],
+  [
+    "Can I use more than one way to sign in?",
+    "Yes. Under Account (your initial, top right), connect Lichess or Google or add a password, and each of them opens the same account. You can remove one as long as another is left. A login already used by another account can only move over if that account has nothing saved.",
+  ],
+  [
+    "I forgot my password.",
+    "There's no reset by email yet. If you've connected Lichess or Google, sign in with that, then under Account remove the password and add a new one. Without a second way in, the account can't be recovered, so connecting one is worth it.",
+  ],
+];
+
+/** Endgame training and the tablebase, in the order people ask. */
+const ENDGAME_FAQ: [string, string][] = [
+  [
+    "What is the tablebase?",
+    "The 7-piece Syzygy tablebase: the exact result of every position with 7 pieces or fewer, kings included. The app asks the free Lichess tablebase server, so it needs an internet connection.",
+  ],
+  [
+    "How does endgame training work?",
+    "You play one side and the tablebase plays the other, perfectly: it wins as fast as it can and defends as long as it can. Your goal comes from the tablebase's verdict on the start position: win it, or hold the draw.",
+  ],
+  [
+    "What counts as a mistake?",
+    "A move that changes the result: a win that becomes a draw or a loss, or a draw that becomes a loss. Slow moves that still win are fine. After a mistake you can take it back and try again (it still counts), or play on, which ends the attempt as not solved.",
+  ],
+  [
+    "When is an endgame solved?",
+    "A win is solved at checkmate, or earlier once only a bare king is left against your queen or rook (in the Lucena position, when you promote). A draw is solved by a draw by the rules (stalemate, repetition, no mating material, the 50-move rule) or by holding it for 15 of your moves.",
+  ],
+  [
+    "Can I train my own positions?",
+    "Yes. Open the analysis board (Endgames, then “Set up a position”), place the pieces, then “Train or save…”. Training works for anyone; saving needs an account, and saved positions appear under Endgames with your progress. With more than 7 pieces, Stockfish plays the other side until 7 are left.",
+  ],
+  [
+    "What do the tablebase's words mean?",
+    "Win, Draw and Loss are with best play under the 50-move rule. A cursed win would win without that rule but is a draw with it; a blessed loss is the other side of it. Mate in N counts your moves; DTZ is the number of half-moves until the next capture or pawn move, shown when the distance to mate isn't known (6 and 7 pieces).",
+  ],
+];
+
 export default function TipsPage() {
   return (
     <div className="shell max-w-3xl space-y-10 py-8 lg:py-12">
@@ -105,20 +153,37 @@ export default function TipsPage() {
         </dl>
       </section>
 
+      <section id="endgames" aria-labelledby="endgames-heading" className="scroll-mt-6 space-y-4">
+        <h2 id="endgames-heading" className="h3">Endgames and the tablebase</h2>
+        <FaqList items={ENDGAME_FAQ} />
+      </section>
+
+      <section id="accounts" aria-labelledby="accounts-heading" className="scroll-mt-6 space-y-4">
+        <h2 id="accounts-heading" className="h3">Accounts</h2>
+        <FaqList items={ACCOUNT_FAQ} />
+      </section>
+
       <section id="faq" aria-labelledby="faq-heading" className="scroll-mt-6 space-y-4">
         <h2 id="faq-heading" className="h3">Questions</h2>
-        <div className="card divide-y divide-line py-1 lg:py-1">
-          {FAQ.map(([q, a]) => (
-            <details key={q} className="group py-1">
-              <summary className="summary py-1.5">
-                <IconNext className="shrink-0 text-accent transition-transform duration-200 ease-brand group-open:rotate-90" />
-                {q}
-              </summary>
-              <p className="pb-3 pl-7 text-mute">{a}</p>
-            </details>
-          ))}
-        </div>
+        <FaqList items={FAQ} />
       </section>
+    </div>
+  );
+}
+
+/** Questions that open in place, one card per list. */
+function FaqList({ items }: { items: [string, string][] }) {
+  return (
+    <div className="card divide-y divide-line py-1 lg:py-1">
+      {items.map(([q, a]) => (
+        <details key={q} className="group py-1">
+          <summary className="summary py-1.5">
+            <IconNext className="shrink-0 text-accent transition-transform duration-200 ease-brand group-open:rotate-90" />
+            {q}
+          </summary>
+          <p className="pb-3 pl-7 text-mute">{a}</p>
+        </details>
+      ))}
     </div>
   );
 }
